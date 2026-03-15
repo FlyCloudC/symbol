@@ -64,7 +64,7 @@ fn put_in_table(name : String) -> Symbol {
 
 ///|
 /// Global counter incremented to produce unique IDs for generated symbols.
-pub let gen_counter : Ref[Int] = { val: -1 }
+let gen_counter : Ref[Int] = { val: -1 }
 
 ///|
 /// Generates a unique symbolic identifier using a global counter.

@@ -6,7 +6,6 @@ import {
 }
 
 // Values
-pub let gen_counter : Ref[Int]
 
 // Errors
 
