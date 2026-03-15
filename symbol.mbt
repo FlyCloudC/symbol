@@ -1,17 +1,16 @@
-// Symbol Encoding Layout (32-bit Int)
+// Symbol Encoding Layout (32-bit UInt)
 // [31..28] Tag  [27..0] Payload
 //
-// 1. Short String (Tag 0-4)
+// 1. Short String (Tag is 0~4, and every char is fit in 7bit)
 //    length = Tag 
-//    Payload = c0 | (c1<<7) | (c2<<14) | (c3<<21)
+//    Payload = [c0, c1, c2, c3]
 //
-// 2. Long String (Tag > 7)
-//    sign bit = 1 (negative integer)
-//    index = ~self (non negative integer)
-//    name = id_to_name[index]
-//
-// 3. Generated Symbol (Tag = 5)
+// 3. Generated Symbol (Tag is 5)
 //    Payload = global counter
+//
+// 2. Long String (Tag is 8~15)
+//    index = self & 0x7fff_ffff
+//    name = id_to_name[index]
 //
 // 4. Unuse (Tag = 6, 7)
 //
@@ -19,7 +18,7 @@
 
 ///|
 /// A unique symbolic identifier providing O(1) equality, comparison, and hashing.
-struct Symbol(Int) derive(Eq, Hash, Compare, Default)
+struct Symbol(UInt) derive(Eq, Hash, Compare, Default)
 
 ///|
 pub impl Debug for Symbol with to_repr(self) {
@@ -27,8 +26,8 @@ pub impl Debug for Symbol with to_repr(self) {
 }
 
 ///|
-fn Symbol::tag(self : Symbol) -> Int {
-  (self.0.reinterpret_as_uint() >> 28).reinterpret_as_int()
+fn Symbol::tag(self : Symbol) -> UInt {
+  self.0 >> 28
 }
 
 ///|
@@ -38,13 +37,13 @@ pub fn Symbol::of(name : String) -> Symbol {
   if len > 4 {
     put_in_table(name)
   } else {
-    let mut acc = 0
-    for i in 0..<len {
+    for i in 0..<len; acc = 0U {
       let c = name.unsafe_get(i)
       guard c is (_..<0x7f) else { return put_in_table(name) }
-      acc = (c.to_int() << (7 * i)) | acc
+      continue (acc << 7) | c.to_uint()
+    } nobreak {
+      Symbol((len.reinterpret_as_uint() << 28) | acc)
     }
-    Symbol((len << (7 * 4)) | acc)
   }
 }
 
@@ -59,7 +58,7 @@ fn put_in_table(name : String) -> Symbol {
   name_to_sym.get_or_init(name, () => {
     let id = id_to_name.length()
     id_to_name.push(name)
-    Symbol(id.lnot())
+    Symbol(0x8000_0000 | id.reinterpret_as_uint())
   })
 }
 
@@ -73,7 +72,7 @@ pub fn Symbol::generate() -> Symbol {
   gen_counter.val += 1
   let id = gen_counter.val
   guard id < 0x0fff_ffff
-  Symbol((5 << (7 * 4)) | gen_counter.val)
+  Symbol(0x5000_0000 | gen_counter.val.reinterpret_as_uint())
 }
 
 ///|
@@ -84,21 +83,17 @@ pub fn Symbol::is_generated(self : Symbol) -> Bool {
 
 ///|
 pub impl Show for Symbol with output(self, logger) {
-  if self.0 < 0 {
-    logger.write_string(id_to_name[self.0.lnot()])
-  } else {
-    match self.tag() {
-      _..<5 as len => {
-        let mut acc = self.0
-        for i in 0..<len {
-          logger.write_char((acc & 0x7f).unsafe_to_char())
-          acc = acc >> 7
-        }
+  match self.tag() {
+    0..<5 as len =>
+      for i in len.reinterpret_as_int()>..0 {
+        let c = (self.0 >> (7 * i)) & 0x7f
+        logger.write_char(c.reinterpret_as_int().unsafe_to_char())
       }
-      x => {
-        guard x is 5
-        logger.write_string("#{gensym \{self.0 & 0x0fff_ffff}}")
-      }
+    5 => logger.write_string("#{gensym \{self.0 & 0x0fff_ffff}}")
+    6 | 7 => panic()
+    8..<_ => {
+      let i = (self.0 & 0x7fff_ffff).reinterpret_as_int()
+      logger.write_string(id_to_name[i])
     }
   }
 }
@@ -110,9 +105,18 @@ test "inner" {
   ]
   let ss = names.map(Symbol::of) + [Symbol::generate(), Symbol::generate()]
   inspect(
-    ss.map(x => x.0.to_string(radix=16)),
+    ss.map(x => x.0.to_string(radix=16)).join("\n"),
     content=(
-      #|["0", "10000061", "20003161", "3018f161", "4c98f161", "-1", "-2", "-3", "50000000", "50000001"]
+      #|0
+      #|10000061
+      #|200030e2
+      #|30187163
+      #|4c38b1e4
+      #|80000000
+      #|80000001
+      #|80000002
+      #|50000000
+      #|50000001
     ),
   )
 }
