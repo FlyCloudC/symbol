@@ -15,7 +15,7 @@ A unique symbolic identifier providing O(1) equality, comparison, and hashing.
 test {
   let names = ["a1", "a2", "", "中", "long name"]
   let symbols = names.map(Symbol::of)
-  assert_eq(symbols.map(Symbol::to_string), names)
+  @debug.assert_eq(symbols.map(Symbol::to_string), names)
 
   symbols.push(Symbol::generate())
   symbols.push(Symbol::generate())
@@ -29,10 +29,18 @@ test {
       }
     }
   }
-  inspect(
+  debug_inspect(
     eq_sym,
     content=(
-      #|[a1, a2, , 中, long name, #{gensym 0}, #{gensym 1}]
+      #|[
+      #|  <Symbol: "a1">,
+      #|  <Symbol: "a2">,
+      #|  <Symbol: "">,
+      #|  <Symbol: "中">,
+      #|  <Symbol: "long name">,
+      #|  <Symbol: "#{gensym 0}">,
+      #|  <Symbol: "#{gensym 1}">,
+      #|]
     ),
   )
 }

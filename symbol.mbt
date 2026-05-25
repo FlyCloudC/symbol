@@ -21,7 +21,7 @@
 struct Symbol(UInt) derive(Eq, Hash, Compare, Default)
 
 ///|
-pub impl Debug for Symbol with to_repr(self) {
+pub impl Debug for Symbol with fn to_repr(self) {
   Repr::opaque_("Symbol", Repr::string(self.to_string()))
 }
 
@@ -48,7 +48,10 @@ pub fn Symbol::of(name : String) -> Symbol {
 }
 
 ///|
-let name_to_sym : @hashmap.HashMap[String, Symbol] = @hashmap.new(capacity=64)
+let name_to_sym : @hashmap.HashMap[String, Symbol] = @hashmap.HashMap(
+  [],
+  capacity=64,
+)
 
 ///|
 let id_to_name : Array[String] = Array::new(capacity=64)
@@ -82,7 +85,7 @@ pub fn Symbol::is_generated(self : Symbol) -> Bool {
 }
 
 ///|
-pub impl Show for Symbol with output(self, logger) {
+pub impl Show for Symbol with fn output(self, logger) {
   match self.tag() {
     0..<5 as len =>
       for i in len.reinterpret_as_int()>..0 {
