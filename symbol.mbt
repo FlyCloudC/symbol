@@ -74,7 +74,7 @@ let gen_counter : Ref[Int] = { val: -1 }
 pub fn Symbol::generate() -> Symbol {
   gen_counter.val += 1
   let id = gen_counter.val
-  guard id < 0x0fff_ffff
+  guard! id < 0x0fff_ffff
   Symbol(0x5000_0000 | gen_counter.val.reinterpret_as_uint())
 }
 

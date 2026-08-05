@@ -20,4 +20,3 @@ pub impl @debug.Debug for Symbol
 // Type aliases
 
 // Traits
-
