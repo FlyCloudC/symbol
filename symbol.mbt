@@ -22,6 +22,18 @@
 struct Symbol(UInt32)
 
 ///|
+pub extend Symbol with Eq::{equal}
+
+///|
+pub extend Symbol with Hash::{hash}
+
+///|
+pub extend Symbol with Compare::{compare}
+
+///|
+pub extend Symbol with Default::{default}
+
+///|
 pub impl Debug for Symbol with fn to_repr(self) {
   Repr::opaque_("Symbol", Repr::string(self.to_string()))
 }

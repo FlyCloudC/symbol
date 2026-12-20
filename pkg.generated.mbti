@@ -12,7 +12,11 @@ import {
 // Types and methods
 #derive(Compare, Default, Eq, Hash)
 type Symbol
+pub fn Symbol::compare(Self, Self) -> Int32
+pub fn Symbol::default() -> Self
+pub fn Symbol::equal(Self, Self) -> Bool
 pub fn Symbol::generate() -> Self
+pub fn Symbol::hash(Self) -> Int32
 pub fn Symbol::is_generated(Self) -> Bool
 pub fn Symbol::of(String) -> Self
 pub fn Symbol::to_string(Self) -> String
