@@ -1,6 +1,6 @@
 name = "FlyCloudC/symbol"
 
-version = "0.4.0"
+version = "0.5.0"
 
 readme = "README.mbt.md"
 
@@ -10,4 +10,4 @@ license = "MIT"
 
 keywords = [ "symbol" ]
 
-description = "A unique symbolic identifier providing O(1) equality, comparison, and hashing."
+description = "A unique symbolic identifier providing equality, comparison, and hashing in O(1) time."

@@ -10,10 +10,12 @@ import {
 // Errors
 
 // Types and methods
-type Symbol derive(Compare, Default, Eq, Hash)
+#derive(Compare, Default, Eq, Hash)
+type Symbol
 pub fn Symbol::generate() -> Self
 pub fn Symbol::is_generated(Self) -> Bool
 pub fn Symbol::of(String) -> Self
+pub fn Symbol::to_string(Self) -> String
 pub impl Show for Symbol
 pub impl @debug.Debug for Symbol
 

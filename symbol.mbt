@@ -18,7 +18,8 @@
 
 ///|
 /// A unique symbolic identifier providing O(1) equality, comparison, and hashing.
-struct Symbol(UInt) derive(Eq, Hash, Compare, Default)
+#derive(Eq, Hash, Compare, Default)
+struct Symbol(UInt32)
 
 ///|
 pub impl Debug for Symbol with fn to_repr(self) {
@@ -26,7 +27,7 @@ pub impl Debug for Symbol with fn to_repr(self) {
 }
 
 ///|
-fn Symbol::tag(self : Symbol) -> UInt {
+fn Symbol::tag(self : Symbol) -> UInt32 {
   self.0 >> 28
 }
 
@@ -54,7 +55,7 @@ let name_to_sym : @hashmap.HashMap[String, Symbol] = @hashmap.HashMap(
 )
 
 ///|
-let id_to_name : Array[String] = Array::new(capacity=64)
+let id_to_name : Array[String] = Array(capacity=64)
 
 ///|
 fn put_in_table(name : String) -> Symbol {
@@ -67,7 +68,7 @@ fn put_in_table(name : String) -> Symbol {
 
 ///|
 /// Global counter incremented to produce unique IDs for generated symbols.
-let gen_counter : Ref[Int] = { val: -1 }
+let gen_counter : Ref[Int32] = { val: -1, }
 
 ///|
 /// Generates a unique symbolic identifier using a global counter.
@@ -100,6 +101,9 @@ pub impl Show for Symbol with fn output(self, logger) {
     }
   }
 }
+
+///|
+pub extend Symbol with Show::{to_string}
 
 ///|
 test "inner" {

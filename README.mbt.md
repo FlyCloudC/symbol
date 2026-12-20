@@ -12,25 +12,25 @@ A unique symbolic identifier providing O(1) equality, comparison, and hashing.
 
 ```mbt check
 ///|
+using @symbol {type Symbol}
+
+///|
 test {
   let names = ["a1", "a2", "", "中", "long name"]
-  let symbols = names.map(Symbol::of)
-  @debug.assert_eq(symbols.map(Symbol::to_string), names)
+  let symbols = [ for name in names => Symbol::of(name) ]
+  assert_eq([ for s in symbols => s.to_string() ], names)
 
   symbols.push(Symbol::generate())
   symbols.push(Symbol::generate())
 
-  let eq_sym = []
-  for s1 in symbols {
-    for s2 in symbols {
-      if s1 == s2 {
-        assert_eq(s1.hash(), s1.hash())
-        eq_sym.push(s1)
-      }
+  for i, s1 in symbols {
+    for j, s2 in symbols {
+      assert_eq(i == j, s1 == s2)
     }
   }
+
   debug_inspect(
-    eq_sym,
+    symbols,
     content=(
       #|[
       #|  <Symbol: "a1">,
